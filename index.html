@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesquisa Universitária — Jornada do Participante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Biblioteca para gerar o QR Code real do comprovante -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #1E4D6B;
+      --primary-hover: #163B52;
+      --secondary: #2A9D8F;
+      --accent: #E9C46A;
+      --accent-bg: #FDF7E7;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Cabeçalho */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 4px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(30, 77, 107, 0.2);
+    }
+
+    .header-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .header-text p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Stepper (4 Fases) */
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      margin-bottom: 20px;
+      padding: 0 4px;
+    }
+
+    .stepper::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 28px;
+      right: 28px;
+      height: 3px;
+      background: var(--border);
+      z-index: 0;
+    }
+
+    .step {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 25%;
+      text-align: center;
+    }
+
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .step-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .step.active .step-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(30, 77, 107, 0.14);
+    }
+
+    .step.active .step-label {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .step.completed .step-circle {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+    }
+
+    .step.completed .step-label {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Cartão principal */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .phase {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .phase.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .card .subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Formulários */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .checkbox-group {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #F1F5F9;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .checkbox-group input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .checkbox-group label {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Barra de progresso do questionário */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--secondary);
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Perguntas */
+    .question-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #FAFBFD;
+    }
+
+    .question-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--primary);
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: rgba(30, 77, 107, 0.06);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .option-item input {
+      accent-color: var(--primary);
+    }
+
+    /* Calendário e Horários */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .calendar-header button {
+      background: #F1F5F9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .calendar-header span {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .weekdays, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .weekdays div {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .day-btn {
+      padding: 9px 0;
+      border-radius: 9px;
+      border: 1.5px solid transparent;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .day-btn.available {
+      background: #EEF6FA;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .day-btn.available:hover {
+      border-color: var(--primary);
+    }
+
+    .day-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .day-btn.disabled,
+    .day-btn.full {
+      color: #CBD5E1;
+      background: #F8FAFC;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .slots-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-btn {
+      padding: 10px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #EEF6FA;
+    }
+
+    .slot-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .slot-btn:disabled {
+      background: #F1F5F9;
+      color: #94A3B8;
+      border-color: #E2E8F0;
+      cursor: not-allowed;
+    }
+
+    .slot-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Botões */
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: var(--primary);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    /* Avisos */
+    .alert {
+      background: var(--accent-bg);
+      border: 1px solid var(--accent);
+      color: #7C5A0B;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-top: 12px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Comprovante / QR Code */
+    .receipt-box {
+      text-align: center;
+      padding: 14px;
+      border: 1.5px dashed var(--secondary);
+      border-radius: 12px;
+      background: #F4FBF9;
+      margin-bottom: 16px;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 12px auto;
+      padding: 10px;
+      background: #fff;
+      border-radius: 10px;
+      width: fit-content;
+      border: 1px solid var(--border);
+    }
+
+    .protocol {
+      font-family: monospace;
+      font-size: 13px;
+      background: #E6F4F1;
+      color: #1A6B61;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .info-list {
+      text-align: left;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .info-list p {
+      margin-bottom: 6px;
+    }
+
+    .info-list p:last-child {
+      margin-bottom: 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .stepper, .no-print, .footer-note { display: none !important; }
+      .card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo">PU</div>
+      <div class="header-text">
+        <h1>Pesquisa Universitária</h1>
+        <p>Jornada do Participante</p>
+      </div>
+    </header>
+
+    <!-- Barra de 4 Fases -->
+    <nav class="stepper" aria-label="Etapas da pesquisa">
+      <div class="step active" id="step-1">
+        <div class="step-circle">1</div>
+        <span class="step-label">Identificação</span>
+      </div>
+      <div class="step" id="step-2">
+        <div class="step-circle">2</div>
+        <span class="step-label">Questionário</span>
+      </div>
+      <div class="step" id="step-3">
+        <div class="step-circle">3</div>
+        <span class="step-label">Agendamento</span>
+      </div>
+      <div class="step" id="step-4">
+        <div class="step-circle">4</div>
+        <span class="step-label">Exames</span>
+      </div>
+    </nav>
+
+    <main class="card">
+      <!-- FASE 1: IDENTIFICAÇÃO -->
+      <section class="phase active" id="phase-1">
+        <h2>Identificação do Participante</h2>
+        <p class="subtitle">Preencha seus dados para liberar o questionário da pesquisa.</p>
+
+        <form id="form-phase-1">
+          <div class="form-group">
+            <label for="nome">Nome completo *</label>
+            <input type="text" id="nome" placeholder="Ex.: Maria Silva Santos" required />
+          </div>
+          <div class="form-group">
+            <label for="documento">CPF ou Matrícula *</label>
+            <input type="text" id="documento" placeholder="Ex.: 000.000.000-00" required />
+          </div>
+          <div class="form-group">
+            <label for="email">E-mail institucional ou pessoal *</label>
+            <input type="email" id="email" placeholder="Ex.: maria@universidade.edu.br" required />
+          </div>
+          <div class="form-group">
+            <label for="telefone">Telefone / WhatsApp *</label>
+            <input type="tel" id="telefone" placeholder="Ex.: (91) 99999-9999" required />
+          </div>
+          <div class="form-group">
+            <label for="instituto">Instituto / Faculdade *</label>
+            <select id="instituto" required>
+              <option value="">Selecione seu instituto...</option>
+              <option value="ICB - Ciências Biológicas">ICB — Instituto de Ciências Biológicas</option>
+              <option value="ICS - Ciências da Saúde">ICS — Instituto de Ciências da Saúde</option>
+              <option value="ICEN - Ciências Exatas e Naturais">ICEN — Ciências Exatas e Naturais</option>
+              <option value="ITEC - Tecnologia">ITEC — Instituto de Tecnologia</option>
+              <option value="IFCH - Filosofia e Ciências Humanas">IFCH — Filosofia e Ciências Humanas</option>
+              <option value="Outro">Outro instituto / unidade</option>
+            </select>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="tcle" required />
+            <label for="tcle">
+              Li e concordo com o <strong>Termo de Consentimento Livre e Esclarecido (TCLE)</strong> para participação voluntária nesta pesquisa.
+            </label>
+          </div>
+          <p class="error-msg" id="error-phase-1">Por favor, preencha todos os campos e aceite o TCLE.</p>
+          <div style="margin-top: 18px;">
+            <button type="submit" class="btn btn-primary">Iniciar Questionário →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- FASE 2: QUESTIONÁRIO -->
+      <section class="phase" id="phase-2">
+        <h2>Questionário de Saúde e Hábitos</h2>
+        <p class="subtitle">Responda às questões abaixo para liberar o agendamento do exame.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">Progresso: 0%</span>
+            <span id="progress-count">0 de 5 respondidas</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="questions-container"></div>
+
+        <p class="error-msg" id="error-phase-2">Responda todas as perguntas para liberar o agendamento.</p>
+        <div class="alert">
+          🔒 A <strong>Fase 3 (Agendamento)</strong> só será liberada após você responder todas as perguntas acima.
+        </div>
+        <div style="margin-top: 16px;">
+          <button type="button" class="btn btn-primary" onclick="submitPhase2()">Salvar e Ir para Agendamento →</button>
+          <button type="button" class="btn btn-secondary" onclick="goToPhase(1)">← Voltar para Identificação</button>
+        </div>
+      </section>
+
+      <!-- FASE 3: AGENDAMENTO -->
+      <section class="phase" id="phase-3">
+        <h2>Agendar Exame no Laboratório</h2>
+        <p class="subtitle">Horários já ocupados por outros participantes aparecem bloqueados.</p>
+
+        <div class="calendar-header">
+          <button type="button" onclick="changeMonth(-1)">‹</button>
+          <span id="calendar-month-label"></span>
+          <button type="button" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="weekdays">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div class="days-grid" id="days-grid"></div>
+
+        <div class="slots-section" id="slots-section" style="display: none;">
+          <label id="selected-date-label">Horários disponíveis:</label>
+          <div class="slots-grid" id="slots-grid"></div>
+        </div>
+
+        <p class="error-msg" id="error-phase-3">Selecione uma data e um horário disponível.</p>
+        <div class="alert">
+          📍 <strong>Local:</strong> Laboratório de Pesquisa — Bloco B, Térreo.
+        </div>
+        <div style="margin-top: 16px;">
+          <button type="button" class="btn btn-primary" onclick="confirmBooking()">Confirmar Agendamento →</button>
+          <button type="button" class="btn btn-secondary" onclick="goToPhase(2)">← Voltar para Questionário</button>
+        </div>
+      </section>
+
+      <!-- FASE 4: CONFIRMAÇÃO / EXAME -->
+      <section class="phase" id="phase-4">
+        <h2>Exame Confirmado!</h2>
+        <p class="subtitle">Apresente o QR Code abaixo na recepção do laboratório.</p>
+
+        <div class="receipt-box">
+          <div class="protocol" id="receipt-protocol">PROTO-0000</div>
+          <div id="qrcode"></div>
+          <p style="font-size: 13px; color: var(--primary); font-weight: 700;" id="receipt-datetime"></p>
+          <p style="font-size: 12.5px; color: var(--muted);">Laboratório de Pesquisa — Bloco B, Térreo</p>
+        </div>
+
+        <div class="info-list">
+          <p><strong>Participante:</strong> <span id="receipt-name"></span></p>
+          <p><strong>Instituto:</strong> <span id="receipt-institute"></span></p>
+          <p><strong>Instruções para o dia do exame:</strong></p>
+          <p>1. Manter jejum de 8 horas (água liberada).</p>
+          <p>2. Levar documento oficial com foto.</p>
+          <p>3. Chegar com 10 minutos de antecedência.</p>
+        </div>
+
+        <div class="no-print">
+          <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar Comprovante (PDF)</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForNewParticipant()">Novo Participante (Manter Vagas Ocupadas)</button>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">
+      * Demonstração com persistência local (<code>localStorage</code>). Para sincronizar entre vários celulares em tempo real, conecte ao Firebase Firestore ou Google Sheets + Apps Script.
+    </p>
+  </div>
+
+  <script>
+    /*
+      ========================================================================
+      ONDE CONECTAR UM BANCO DE DADOS REAL (Multi-usuário / Tempo Real):
+      Substitua as funções getBookedSlots() e saveBookedSlot() abaixo por
+      chamadas ao Firebase Firestore, Supabase ou Google Sheets (Apps Script)
+      para que os horários ocupados atualizem em todos os celulares.
+      ========================================================================
+    */
+
+    const STORAGE_BOOKINGS_KEY = 'pesquisa_agendamentos_ocupados_v1';
+    const AVAILABLE_TIME_SLOTS = ['08:00', '08:30', '09:00', '09:30', '10:00', '14:00'];
+
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        text: '1. Você pratica atividade física regularmente?',
+        options: ['Sim, diariamente', 'Sim, 2 a 3 vezes por semana', 'Raramente', 'Não pratico']
+      },
+      {
+        id: 'q2',
+        text: '2. Possui histórico familiar de hipertensão ou diabetes?',
+        options: ['Sim', 'Não', 'Não sei informar']
+      },
+      {
+        id: 'q3',
+        text: '3. Já realizou exames laboratoriais nos últimos 12 meses?',
+        options: ['Sim', 'Não']
+      },
+      {
+        id: 'q4',
+        text: '4. Faz uso contínuo de algum medicamento?',
+        options: ['Sim', 'Não']
+      },
+      {
+        id: 'q5',
+        text: '5. Quantas horas de sono você costuma ter por noite?',
+        options: ['Menos de 5 horas', 'Entre 5 e 6 horas', 'Entre 7 e 8 horas', 'Mais de 8 horas']
+      }
+    ];
+
+    const state = {
+      currentPhase: 1,
+      participant: {},
+      answers: {},
+      selectedDate: null,
+      selectedTime: null,
+      calendarDate: new Date()
+    };
+
+    // Inicializa alguns horários ocupados fictícios para demonstração
+    function seedInitialBookings() {
+      const existing = localStorage.getItem(STORAGE_BOOKINGS_KEY);
+      if (!existing) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const key = formatDateKey(tomorrow);
+        const initial = {};
+        initial[key] = ['08:00', '09:30'];
+        localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(initial));
+      }
+    }
+
+    function getBookedSlots() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_BOOKINGS_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveBookedSlot(dateKey, time) {
+      const bookings = getBookedSlots();
+      if (!bookings[dateKey]) bookings[dateKey] = [];
+      if (bookings[dateKey].includes(time)) {
+        return false; // Concorrência: horário já foi preenchido
+      }
+      bookings[dateKey].push(time);
+      localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(bookings));
+      return true;
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateBR(dateKey) {
+      const [y, m, d] = dateKey.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    // Navegação entre as 4 fases
+    function goToPhase(phase) {
+      state.currentPhase = phase;
+      document.querySelectorAll('.phase').forEach(el => el.classList.remove('active'));
+      document.getElementById(`phase-${phase}`).classList.add('active');
+
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`step-${i}`);
+        stepEl.classList.remove('active', 'completed');
+        const circle = stepEl.querySelector('.step-circle');
+        if (i < phase) {
+          stepEl.classList.add('completed');
+          circle.textContent = '✓';
+        } else if (i === phase) {
+          stepEl.classList.add('active');
+          circle.textContent = i;
+        } else {
+          circle.textContent = i;
+        }
+      }
+
+      if (phase === 3) renderCalendar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // FASE 1
+    document.getElementById('form-phase-1').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const documento = document.getElementById('documento').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const telefone = document.getElementById('telefone').value.trim();
+      const instituto = document.getElementById('instituto').value;
+      const tcle = document.getElementById('tcle').checked;
+
+      if (!nome || !documento || !email || !telefone || !instituto || !tcle) {
+        document.getElementById('error-phase-1').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('error-phase-1').style.display = 'none';
+      state.participant = { nome, documento, email, telefone, instituto };
+      goToPhase(2);
+    });
+
+    // FASE 2
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      QUESTIONS.forEach(q => {
+        const block = document.createElement('div');
+        block.className = 'question-block';
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.textContent = q.text;
+        block.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'option-list';
+
+        q.options.forEach(opt => {
+          const item = document.createElement('label');
+          item.className = 'option-item';
+          if (state.answers[q.id] === opt) item.classList.add('selected');
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = q.id;
+          radio.value = opt;
+          radio.checked = state.answers[q.id] === opt;
+          radio.addEventListener('change', () => {
+            state.answers[q.id] = opt;
+            updateProgress();
+            renderQuestions();
+          });
+
+          item.appendChild(radio);
+          item.appendChild(document.createTextNode(opt));
+          list.appendChild(item);
+        });
+
+        block.appendChild(list);
+        container.appendChild(block);
+      });
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = QUESTIONS.length;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById('progress-label').textContent = `Progresso: ${pct}%`;
+      document.getElementById('progress-count').textContent = `${answered} de ${total} respondidas`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function submitPhase2() {
+      if (Object.keys(state.answers).length < QUESTIONS.length) {
+        document.getElementById('error-phase-2').style.display = 'block';
+        return;
+      }
+      document.getElementById('error-phase-2').style.display = 'none';
+      goToPhase(3);
+    }
+
+    // FASE 3
+    function changeMonth(delta) {
+      state.calendarDate.setMonth(state.calendarDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = state.calendarDate.getFullYear();
+      const month = state.calendarDate.getMonth();
+      const monthName = state.calendarDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('calendar-month-label').textContent = monthName;
+
+      const grid = document.getElementById('days-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const bookings = getBookedSlots();
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(year, month, d);
+        const dayOfWeek = cellDate.getDay();
+        const dateKey = formatDateKey(cellDate);
+        const bookedForDay = bookings[dateKey] || [];
+        const isPast = cellDate < today;
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const isFull = bookedForDay.length >= AVAILABLE_TIME_SLOTS.length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-btn';
+        btn.textContent = d;
+
+        if (isPast || isWeekend) {
+          btn.classList.add('disabled');
+          btn.disabled = true;
+        } else if (isFull) {
+          btn.classList.add('full');
+          btn.disabled = true;
+          btn.title = 'Sem vagas disponíveis';
+        } else {
+          btn.classList.add('available');
+          if (state.selectedDate === dateKey) btn.classList.add('selected');
+          btn.addEventListener('click', () => {
+            state.selectedDate = dateKey;
+            state.selectedTime = null;
+            renderCalendar();
+            renderSlots(dateKey);
+          });
+        }
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderSlots(dateKey) {
+      const section = document.getElementById('slots-section');
+      const grid = document.getElementById('slots-grid');
+      section.style.display = 'block';
+      document.getElementById('selected-date-label').textContent = `Horários para ${formatDateBR(dateKey)}:`;
+      grid.innerHTML = '';
+
+      const bookings = getBookedSlots();
+      const bookedForDay = bookings[dateKey] || [];
+
+      AVAILABLE_TIME_SLOTS.forEach(time => {
+        const isBooked = bookedForDay.includes(time);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn';
+
+        if (isBooked) {
+          btn.disabled = true;
+          btn.innerHTML = `<span>${time}</span><span class="slot-badge">Ocupado</span>`;
+        } else {
+          if (state.selectedTime === time) btn.classList.add('selected');
+          btn.innerHTML = `<span>${time}</span><span class="slot-badge">Livre</span>`;
+          btn.addEventListener('click', () => {
+            state.selectedTime = time;
+            renderSlots(dateKey);
+          });
+        }
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function confirmBooking() {
+      const errEl = document.getElementById('error-phase-3');
+      if (!state.selectedDate || !state.selectedTime) {
+        errEl.textContent = 'Selecione uma data e um horário disponível.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      // Validação final de concorrência
+      const ok = saveBookedSlot(state.selectedDate, state.selectedTime);
+      if (!ok) {
+        errEl.textContent = 'Esse horário acabou de ser preenchido. Por favor, escolha outro.';
+        errEl.style.display = 'block';
+        state.selectedTime = null;
+        renderSlots(state.selectedDate);
+        return;
+      }
+
+      errEl.style.display = 'none';
+      buildReceipt();
+      goToPhase(4);
+    }
+
+    // FASE 4
+    function buildReceipt() {
+      const protocol = 'PU-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('receipt-protocol').textContent = protocol;
+      document.getElementById('receipt-name').textContent = state.participant.nome;
+      document.getElementById('receipt-institute').textContent = state.participant.instituto;
+      document.getElementById('receipt-datetime').textContent = `${formatDateBR(state.selectedDate)} às ${state.selectedTime}`;
+
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      const qrText = `${protocol} | ${state.participant.nome} | ${formatDateBR(state.selectedDate)} ${state.selectedTime}`;
+      new QRCode(qrContainer, {
+        text: qrText,
+        width: 150,
+        height: 150,
+        colorDark: '#1E4D6B',
+        colorLight: '#ffffff'
+      });
+    }
+
+    function resetForNewParticipant() {
+      document.getElementById('form-phase-1').reset();
+      state.participant = {};
+      state.answers = {};
+      state.selectedDate = null;
+      state.selectedTime = null;
+      document.getElementById('slots-section').style.display = 'none';
+      renderQuestions();
+      updateProgress();
+      goToPhase(1);
+    }
+
+    // Inicialização
+    seedInitialBookings();
+    renderQuestions();
+    updateProgress();
+  </script>
+</body>
+</html>
