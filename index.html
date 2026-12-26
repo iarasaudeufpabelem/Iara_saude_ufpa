@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Biblioteca para gerar o QR Code real do comprovante -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -25,11 +24,7 @@
       --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -42,13 +37,8 @@
       justify-content: center;
     }
 
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-    }
+    .app-container { width: 100%; max-width: 480px; margin: 0 auto; }
 
-    /* Cabeçalho */
     .header {
       display: flex;
       align-items: center;
@@ -72,19 +62,9 @@
       box-shadow: 0 4px 12px rgba(30, 77, 107, 0.2);
     }
 
-    .header-text h1 {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--primary);
-      line-height: 1.2;
-    }
+    .header-text h1 { font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+    .header-text p { font-size: 13px; color: var(--muted); }
 
-    .header-text p {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Stepper (4 Fases) */
     .stepper {
       display: flex;
       justify-content: space-between;
@@ -130,13 +110,7 @@
       transition: all 0.25s ease;
     }
 
-    .step-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
-      font-weight: 500;
-      line-height: 1.2;
-    }
+    .step-label { font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 500; line-height: 1.2; }
 
     .step.active .step-circle {
       background: var(--primary);
@@ -145,10 +119,7 @@
       box-shadow: 0 0 0 4px rgba(30, 77, 107, 0.14);
     }
 
-    .step.active .step-label {
-      color: var(--primary);
-      font-weight: 700;
-    }
+    .step.active .step-label { color: var(--primary); font-weight: 700; }
 
     .step.completed .step-circle {
       background: var(--secondary);
@@ -156,12 +127,8 @@
       color: #fff;
     }
 
-    .step.completed .step-label {
-      color: var(--secondary);
-      font-weight: 600;
-    }
+    .step.completed .step-label { color: var(--secondary); font-weight: 600; }
 
-    /* Cartão principal */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -171,45 +138,20 @@
       margin-bottom: 16px;
     }
 
-    .phase {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .phase.active {
-      display: block;
-    }
+    .phase { display: none; animation: fadeIn 0.25s ease; }
+    .phase.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .card h2 {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
+    .card h2 { font-size: 19px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .card .subtitle { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
 
-    .card .subtitle {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
+    .form-group { margin-bottom: 14px; }
 
-    /* Formulários */
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
 
     input[type="text"],
     input[type="email"],
@@ -226,10 +168,7 @@
       transition: border-color 0.2s;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
 
     .checkbox-group {
       display: flex;
@@ -241,51 +180,14 @@
       margin-top: 8px;
     }
 
-    .checkbox-group input {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-    }
+    .checkbox-group input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+    .checkbox-group label { font-size: 12.5px; font-weight: 400; color: var(--text); margin: 0; }
 
-    .checkbox-group label {
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--text);
-      margin: 0;
-    }
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+    .progress-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--secondary); width: 0%; border-radius: 99px; transition: width 0.3s ease; }
 
-    /* Barra de progresso do questionário */
-    .progress-wrap {
-      margin-bottom: 18px;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .progress-track {
-      height: 8px;
-      background: var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--secondary);
-      width: 0%;
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
-    /* Perguntas */
     .question-block {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -294,18 +196,8 @@
       background: #FAFBFD;
     }
 
-    .question-title {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .option-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .question-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+    .option-list { display: flex; flex-direction: column; gap: 8px; }
 
     .option-item {
       display: flex;
@@ -320,29 +212,11 @@
       transition: all 0.15s ease;
     }
 
-    .option-item:hover {
-      border-color: var(--primary);
-    }
+    .option-item:hover { border-color: var(--primary); }
+    .option-item.selected { border-color: var(--primary); background: rgba(30, 77, 107, 0.06); font-weight: 600; color: var(--primary); }
+    .option-item input { accent-color: var(--primary); }
 
-    .option-item.selected {
-      border-color: var(--primary);
-      background: rgba(30, 77, 107, 0.06);
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .option-item input {
-      accent-color: var(--primary);
-    }
-
-    /* Calendário e Horários */
-    .calendar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .calendar-header button {
       background: #F1F5F9;
       border: none;
@@ -353,27 +227,10 @@
       font-weight: 700;
       color: var(--primary);
     }
+    .calendar-header span { font-weight: 700; font-size: 14.5px; color: var(--text); text-transform: capitalize; }
 
-    .calendar-header span {
-      font-weight: 700;
-      font-size: 14.5px;
-      color: var(--text);
-      text-transform: capitalize;
-    }
-
-    .weekdays, .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-
-    .weekdays div {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      padding-bottom: 4px;
-    }
+    .weekdays, .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .weekdays div { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
 
     .day-btn {
       padding: 9px 0;
@@ -387,42 +244,13 @@
       transition: all 0.15s ease;
     }
 
-    .day-btn.available {
-      background: #EEF6FA;
-      color: var(--primary);
-      font-weight: 600;
-    }
+    .day-btn.available { background: #EEF6FA; color: var(--primary); font-weight: 600; }
+    .day-btn.available:hover { border-color: var(--primary); }
+    .day-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day-btn.disabled, .day-btn.full { color: #CBD5E1; background: #F8FAFC; cursor: not-allowed; text-decoration: line-through; }
 
-    .day-btn.available:hover {
-      border-color: var(--primary);
-    }
-
-    .day-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .day-btn.disabled,
-    .day-btn.full {
-      color: #CBD5E1;
-      background: #F8FAFC;
-      cursor: not-allowed;
-      text-decoration: line-through;
-    }
-
-    .slots-section {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .slots-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 
     .slot-btn {
       padding: 10px 6px;
@@ -440,32 +268,11 @@
       transition: all 0.15s ease;
     }
 
-    .slot-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: #EEF6FA;
-    }
+    .slot-btn:hover:not(:disabled) { border-color: var(--primary); background: #EEF6FA; }
+    .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slot-btn:disabled { background: #F1F5F9; color: #94A3B8; border-color: #E2E8F0; cursor: not-allowed; }
+    .slot-badge { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
 
-    .slot-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .slot-btn:disabled {
-      background: #F1F5F9;
-      color: #94A3B8;
-      border-color: #E2E8F0;
-      cursor: not-allowed;
-    }
-
-    .slot-badge {
-      font-size: 9.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    /* Botões */
     .btn {
       width: 100%;
       padding: 13px 16px;
@@ -482,26 +289,12 @@
       gap: 8px;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary { background: #F1F5F9; color: var(--primary); margin-top: 10px; }
+    .btn-secondary:hover { background: #E2E8F0; }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #F1F5F9;
-      color: var(--primary);
-      margin-top: 10px;
-    }
-
-    .btn-secondary:hover {
-      background: #E2E8F0;
-    }
-
-    /* Avisos */
     .alert {
       background: var(--accent-bg);
       border: 1px solid var(--accent);
@@ -512,15 +305,9 @@
       margin-top: 12px;
     }
 
-    .error-msg {
-      color: var(--danger);
-      font-size: 12.5px;
-      font-weight: 500;
-      margin-top: 8px;
-      display: none;
-    }
+    .error-msg { color: var(--danger); font-size: 12.5px; font-weight: 500; margin-top: 8px; display: none; }
+    .loading-note { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 10px; display: none; }
 
-    /* Comprovante / QR Code */
     .receipt-box {
       text-align: center;
       padding: 14px;
@@ -563,20 +350,9 @@
       margin-bottom: 16px;
     }
 
-    .info-list p {
-      margin-bottom: 6px;
-    }
-
-    .info-list p:last-child {
-      margin-bottom: 0;
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    .info-list p { margin-bottom: 6px; }
+    .info-list p:last-child { margin-bottom: 0; }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 
     @media print {
       body { background: #fff; padding: 0; }
@@ -587,7 +363,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Cabeçalho -->
     <header class="header">
       <div class="logo">PU</div>
       <div class="header-text">
@@ -596,7 +371,6 @@
       </div>
     </header>
 
-    <!-- Barra de 4 Fases -->
     <nav class="stepper" aria-label="Etapas da pesquisa">
       <div class="step active" id="step-1">
         <div class="step-circle">1</div>
@@ -617,7 +391,7 @@
     </nav>
 
     <main class="card">
-      <!-- FASE 1: IDENTIFICAÇÃO -->
+      <!-- FASE 1 -->
       <section class="phase active" id="phase-1">
         <h2>Identificação do Participante</h2>
         <p class="subtitle">Preencha seus dados para liberar o questionário da pesquisa.</p>
@@ -664,7 +438,7 @@
         </form>
       </section>
 
-      <!-- FASE 2: QUESTIONÁRIO -->
+      <!-- FASE 2 -->
       <section class="phase" id="phase-2">
         <h2>Questionário de Saúde e Hábitos</h2>
         <p class="subtitle">Responda às questões abaixo para liberar o agendamento do exame.</p>
@@ -691,10 +465,12 @@
         </div>
       </section>
 
-      <!-- FASE 3: AGENDAMENTO -->
+      <!-- FASE 3 -->
       <section class="phase" id="phase-3">
         <h2>Agendar Exame no Laboratório</h2>
-        <p class="subtitle">Horários já ocupados por outros participantes aparecem bloqueados.</p>
+        <p class="subtitle">Horários já ocupados por outros participantes aparecem bloqueados em tempo real.</p>
+
+        <p class="loading-note" id="loading-slots">Atualizando disponibilidade no servidor...</p>
 
         <div class="calendar-header">
           <button type="button" onclick="changeMonth(-1)">‹</button>
@@ -716,12 +492,12 @@
           📍 <strong>Local:</strong> Laboratório de Pesquisa — Bloco B, Térreo.
         </div>
         <div style="margin-top: 16px;">
-          <button type="button" class="btn btn-primary" onclick="confirmBooking()">Confirmar Agendamento →</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-booking" onclick="confirmBooking()">Confirmar Agendamento →</button>
           <button type="button" class="btn btn-secondary" onclick="goToPhase(2)">← Voltar para Questionário</button>
         </div>
       </section>
 
-      <!-- FASE 4: CONFIRMAÇÃO / EXAME -->
+      <!-- FASE 4 -->
       <section class="phase" id="phase-4">
         <h2>Exame Confirmado!</h2>
         <p class="subtitle">Apresente o QR Code abaixo na recepção do laboratório.</p>
@@ -744,27 +520,20 @@
 
         <div class="no-print">
           <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar Comprovante (PDF)</button>
-          <button type="button" class="btn btn-secondary" onclick="resetForNewParticipant()">Novo Participante (Manter Vagas Ocupadas)</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForNewParticipant()">Novo Participante</button>
         </div>
       </section>
     </main>
 
     <p class="footer-note">
-      * Demonstração com persistência local (<code>localStorage</code>). Para sincronizar entre vários celulares em tempo real, conecte ao Firebase Firestore ou Google Sheets + Apps Script.
+      Conectado ao banco de dados em tempo real da pesquisa.
     </p>
   </div>
 
   <script>
-    /*
-      ========================================================================
-      ONDE CONECTAR UM BANCO DE DADOS REAL (Multi-usuário / Tempo Real):
-      Substitua as funções getBookedSlots() e saveBookedSlot() abaixo por
-      chamadas ao Firebase Firestore, Supabase ou Google Sheets (Apps Script)
-      para que os horários ocupados atualizem em todos os celulares.
-      ========================================================================
-    */
+    // URL do seu Google Apps Script conectado à planilha
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8QXIjJhz1yZYdwJ9xAxhyARbH6HSX9a5m0a4VVvb9VWl0aAq9c7pkewflQq6roc8/exec';
 
-    const STORAGE_BOOKINGS_KEY = 'pesquisa_agendamentos_ocupados_v1';
     const AVAILABLE_TIME_SLOTS = ['08:00', '08:30', '09:00', '09:30', '10:00', '14:00'];
 
     const QUESTIONS = [
@@ -804,36 +573,26 @@
       calendarDate: new Date()
     };
 
-    // Inicializa alguns horários ocupados fictícios para demonstração
-    function seedInitialBookings() {
-      const existing = localStorage.getItem(STORAGE_BOOKINGS_KEY);
-      if (!existing) {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const key = formatDateKey(tomorrow);
-        const initial = {};
-        initial[key] = ['08:00', '09:30'];
-        localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(initial));
+    let bookedCache = {};
+
+    async function loadBookedSlotsFromServer() {
+      const loadingEl = document.getElementById('loading-slots');
+      if (loadingEl) loadingEl.style.display = 'block';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.ok && json.booked) {
+          bookedCache = json.booked;
+        }
+      } catch (err) {
+        console.error('Erro ao buscar horários:', err);
+      } finally {
+        if (loadingEl) loadingEl.style.display = 'none';
       }
     }
 
     function getBookedSlots() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_BOOKINGS_KEY)) || {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveBookedSlot(dateKey, time) {
-      const bookings = getBookedSlots();
-      if (!bookings[dateKey]) bookings[dateKey] = [];
-      if (bookings[dateKey].includes(time)) {
-        return false; // Concorrência: horário já foi preenchido
-      }
-      bookings[dateKey].push(time);
-      localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(bookings));
-      return true;
+      return bookedCache;
     }
 
     function formatDateKey(date) {
@@ -848,8 +607,7 @@
       return `${d}/${m}/${y}`;
     }
 
-    // Navegação entre as 4 fases
-    function goToPhase(phase) {
+    async function goToPhase(phase) {
       state.currentPhase = phase;
       document.querySelectorAll('.phase').forEach(el => el.classList.remove('active'));
       document.getElementById(`phase-${phase}`).classList.add('active');
@@ -869,7 +627,12 @@
         }
       }
 
-      if (phase === 3) renderCalendar();
+      if (phase === 3) {
+        renderCalendar();
+        await loadBookedSlotsFromServer();
+        renderCalendar();
+        if (state.selectedDate) renderSlots(state.selectedDate);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1048,32 +811,65 @@
       });
     }
 
-    function confirmBooking() {
+    async function confirmBooking() {
       const errEl = document.getElementById('error-phase-3');
+      const btn = document.getElementById('btn-confirm-booking');
+
       if (!state.selectedDate || !state.selectedTime) {
         errEl.textContent = 'Selecione uma data e um horário disponível.';
         errEl.style.display = 'block';
         return;
       }
 
-      // Validação final de concorrência
-      const ok = saveBookedSlot(state.selectedDate, state.selectedTime);
-      if (!ok) {
-        errEl.textContent = 'Esse horário acabou de ser preenchido. Por favor, escolha outro.';
-        errEl.style.display = 'block';
-        state.selectedTime = null;
-        renderSlots(state.selectedDate);
-        return;
-      }
+      const protocol = 'PU-' + Math.floor(100000 + Math.random() * 900000);
+      const payload = {
+        protocol,
+        participant: state.participant,
+        answers: state.answers,
+        date: state.selectedDate,
+        time: state.selectedTime
+      };
 
-      errEl.style.display = 'none';
-      buildReceipt();
-      goToPhase(4);
+      try {
+        errEl.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Confirmando vaga...';
+
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Agendamento →';
+
+        if (!json.ok) {
+          errEl.textContent = json.message || 'Esse horário acabou de ser preenchido. Escolha outro.';
+          errEl.style.display = 'block';
+          await loadBookedSlotsFromServer();
+          state.selectedTime = null;
+          renderSlots(state.selectedDate);
+          return;
+        }
+
+        if (!bookedCache[state.selectedDate]) bookedCache[state.selectedDate] = [];
+        bookedCache[state.selectedDate].push(state.selectedTime);
+
+        buildReceipt(protocol);
+        goToPhase(4);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Agendamento →';
+        errEl.textContent = 'Falha de conexão com o servidor. Tente novamente.';
+        errEl.style.display = 'block';
+      }
     }
 
     // FASE 4
-    function buildReceipt() {
-      const protocol = 'PU-' + Math.floor(100000 + Math.random() * 900000);
+    function buildReceipt(protocol) {
       document.getElementById('receipt-protocol').textContent = protocol;
       document.getElementById('receipt-name').textContent = state.participant.nome;
       document.getElementById('receipt-institute').textContent = state.participant.instituto;
@@ -1104,7 +900,6 @@
     }
 
     // Inicialização
-    seedInitialBookings();
     renderQuestions();
     updateProgress();
   </script>
