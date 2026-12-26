@@ -38,6 +38,7 @@
     }
 
     .app-container { width: 100%; max-width: 480px; margin: 0 auto; }
+    .app-container.staff-wide { max-width: 760px; }
 
     .header {
       display: flex;
@@ -156,6 +157,8 @@
     input[type="text"],
     input[type="email"],
     input[type="tel"],
+    input[type="password"],
+    input[type="date"],
     select {
       width: 100%;
       padding: 11px 13px;
@@ -352,188 +355,360 @@
 
     .info-list p { margin-bottom: 6px; }
     .info-list p:last-child { margin-bottom: 0; }
-    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .staff-link-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .staff-link-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* Painel da Equipe */
+    .staff-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .staff-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .staff-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .staff-stat {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .staff-stat strong { display: block; font-size: 17px; color: var(--primary); }
+    .staff-stat span { font-size: 11px; color: var(--muted); }
+    .staff-list { display: flex; flex-direction: column; gap: 10px; }
+    .staff-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #FAFBFD;
+    }
+    .staff-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FDF7E7;
+      color: #7C5A0B;
+      border: 1px solid var(--accent);
+    }
+    .badge.done { background: #E6F4F1; color: #1A6B61; border-color: transparent; }
+    .badge.missed { background: #FEE2E2; color: #991B1B; border-color: transparent; }
+    .badge.canceled { background: #E2E8F0; color: #475569; border-color: transparent; }
+    .staff-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-sm { padding: 8px 6px; font-size: 12px; border-radius: 8px; }
+    .btn-done { background: var(--secondary); color: #fff; }
+    .btn-missed { background: #FEE2E2; color: #991B1B; }
+    .btn-cancel { background: #E2E8F0; color: #334155; }
+
+    /* Modal de Login da Equipe */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    }
 
     @media print {
       body { background: #fff; padding: 0; }
-      .stepper, .no-print, .footer-note { display: none !important; }
+      .stepper, .no-print, .footer-note, .modal-backdrop { display: none !important; }
       .card { border: none; box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div class="app-container" id="app-container">
     <header class="header">
       <div class="logo">PU</div>
       <div class="header-text">
         <h1>Pesquisa Universitária</h1>
-        <p>Jornada do Participante</p>
+        <p id="header-subtitle">Jornada do Participante</p>
       </div>
     </header>
 
-    <nav class="stepper" aria-label="Etapas da pesquisa">
-      <div class="step active" id="step-1">
-        <div class="step-circle">1</div>
-        <span class="step-label">Identificação</span>
+    <div id="participant-view">
+      <nav class="stepper" aria-label="Etapas da pesquisa">
+        <div class="step active" id="step-1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Identificação</span>
+        </div>
+        <div class="step" id="step-2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Questionário</span>
+        </div>
+        <div class="step" id="step-3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Agendamento</span>
+        </div>
+        <div class="step" id="step-4">
+          <div class="step-circle">4</div>
+          <span class="step-label">Exames</span>
+        </div>
+      </nav>
+
+      <main class="card">
+        <!-- FASE 1 -->
+        <section class="phase active" id="phase-1">
+          <h2>Identificação do Participante</h2>
+          <p class="subtitle">Preencha seus dados para liberar o questionário da pesquisa.</p>
+
+          <form id="form-phase-1">
+            <div class="form-group">
+              <label for="nome">Nome completo *</label>
+              <input type="text" id="nome" placeholder="Ex.: Maria Silva Santos" required />
+            </div>
+            <div class="form-group">
+              <label for="documento">CPF ou Matrícula *</label>
+              <input type="text" id="documento" placeholder="Ex.: 000.000.000-00" required />
+            </div>
+            <div class="form-group">
+              <label for="email">E-mail institucional ou pessoal *</label>
+              <input type="email" id="email" placeholder="Ex.: maria@universidade.edu.br" required />
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone / WhatsApp *</label>
+              <input type="tel" id="telefone" placeholder="Ex.: (91) 99999-9999" required />
+            </div>
+            <div class="form-group">
+              <label for="instituto">Instituto / Faculdade *</label>
+              <select id="instituto" required>
+                <option value="">Selecione seu instituto...</option>
+                <option value="ICB - Ciências Biológicas">ICB — Instituto de Ciências Biológicas</option>
+                <option value="ICS - Ciências da Saúde">ICS — Instituto de Ciências da Saúde</option>
+                <option value="ICEN - Ciências Exatas e Naturais">ICEN — Ciências Exatas e Naturais</option>
+                <option value="ITEC - Tecnologia">ITEC — Instituto de Tecnologia</option>
+                <option value="IFCH - Filosofia e Ciências Humanas">IFCH — Filosofia e Ciências Humanas</option>
+                <option value="Outro">Outro instituto / unidade</option>
+              </select>
+            </div>
+            <div class="checkbox-group">
+              <input type="checkbox" id="tcle" required />
+              <label for="tcle">
+                Li e concordo com o <strong>Termo de Consentimento Livre e Esclarecido (TCLE)</strong> para participação voluntária nesta pesquisa.
+              </label>
+            </div>
+            <p class="error-msg" id="error-phase-1">Por favor, preencha todos os campos e aceite o TCLE.</p>
+            <div style="margin-top: 18px;">
+              <button type="submit" class="btn btn-primary">Iniciar Questionário →</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- FASE 2 -->
+        <section class="phase" id="phase-2">
+          <h2>Questionário de Saúde e Hábitos</h2>
+          <p class="subtitle">Responda às questões abaixo para liberar o agendamento do exame.</p>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progress-label">Progresso: 0%</span>
+              <span id="progress-count">0 de 5 respondidas</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="questions-container"></div>
+
+          <p class="error-msg" id="error-phase-2">Responda todas as perguntas para liberar o agendamento.</p>
+          <div class="alert">
+            🔒 A <strong>Fase 3 (Agendamento)</strong> só será liberada após você responder todas as perguntas acima.
+          </div>
+          <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-primary" onclick="submitPhase2()">Salvar e Ir para Agendamento →</button>
+            <button type="button" class="btn btn-secondary" onclick="goToPhase(1)">← Voltar para Identificação</button>
+          </div>
+        </section>
+
+        <!-- FASE 3 -->
+        <section class="phase" id="phase-3">
+          <h2>Agendar Exame no Laboratório</h2>
+          <p class="subtitle">Horários já ocupados por outros participantes aparecem bloqueados em tempo real.</p>
+
+          <p class="loading-note" id="loading-slots">Atualizando disponibilidade no servidor...</p>
+
+          <div class="calendar-header">
+            <button type="button" onclick="changeMonth(-1)">‹</button>
+            <span id="calendar-month-label"></span>
+            <button type="button" onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="weekdays">
+            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+          </div>
+          <div class="days-grid" id="days-grid"></div>
+
+          <div class="slots-section" id="slots-section" style="display: none;">
+            <label id="selected-date-label">Horários disponíveis:</label>
+            <div class="slots-grid" id="slots-grid"></div>
+          </div>
+
+          <p class="error-msg" id="error-phase-3">Selecione uma data e um horário disponível.</p>
+          <div class="alert">
+            📍 <strong>Local:</strong> Laboratório de Pesquisa — Bloco B, Térreo.
+          </div>
+          <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-primary" id="btn-confirm-booking" onclick="confirmBooking()">Confirmar Agendamento →</button>
+            <button type="button" class="btn btn-secondary" onclick="goToPhase(2)">← Voltar para Questionário</button>
+          </div>
+        </section>
+
+        <!-- FASE 4 -->
+        <section class="phase" id="phase-4">
+          <h2>Exame Confirmado!</h2>
+          <p class="subtitle">Apresente o QR Code abaixo na recepção do laboratório.</p>
+
+          <div class="receipt-box">
+            <div class="protocol" id="receipt-protocol">PROTO-0000</div>
+            <div id="qrcode"></div>
+            <p style="font-size: 13px; color: var(--primary); font-weight: 700;" id="receipt-datetime"></p>
+            <p style="font-size: 12.5px; color: var(--muted);">Laboratório de Pesquisa — Bloco B, Térreo</p>
+          </div>
+
+          <div class="info-list">
+            <p><strong>Participante:</strong> <span id="receipt-name"></span></p>
+            <p><strong>Instituto:</strong> <span id="receipt-institute"></span></p>
+            <p><strong>Instruções para o dia do exame:</strong></p>
+            <p>1. Manter jejum de 8 horas (água liberada).</p>
+            <p>2. Levar documento oficial com foto.</p>
+            <p>3. Chegar com 10 minutos de antecedência.</p>
+          </div>
+
+          <div class="no-print">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar Comprovante (PDF)</button>
+            <button type="button" class="btn btn-secondary" onclick="resetForNewParticipant()">Novo Participante</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- PAINEL DA EQUIPE (APÓS LOGIN POR PIN) -->
+    <main class="card" id="staff-view" style="display: none;">
+      <div class="staff-topbar">
+        <div>
+          <h2>Painel da Equipe</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Conferência de QR Code e atualização de presença.</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="staff-link-btn" id="btn-staff-refresh" onclick="loadStaffAppointments()">Atualizar</button>
+          <button type="button" class="staff-link-btn" onclick="exitStaffPanel()">Sair</button>
+        </div>
       </div>
-      <div class="step" id="step-2">
-        <div class="step-circle">2</div>
-        <span class="step-label">Questionário</span>
+
+      <div class="staff-filters">
+        <div>
+          <label for="staff-date">Data</label>
+          <input type="date" id="staff-date" onchange="renderStaffList()" />
+        </div>
+        <div>
+          <label for="staff-status">Status</label>
+          <select id="staff-status" onchange="renderStaffList()">
+            <option value="">Todos</option>
+            <option value="Agendado">Agendado</option>
+            <option value="Exame realizado">Exame realizado</option>
+            <option value="Faltou">Faltou</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div>
+          <label for="staff-search">Protocolo ou nome</label>
+          <input type="text" id="staff-search" placeholder="Ex.: PU-123456" oninput="renderStaffList()" />
+        </div>
       </div>
-      <div class="step" id="step-3">
-        <div class="step-circle">3</div>
-        <span class="step-label">Agendamento</span>
+
+      <div class="staff-stats">
+        <div class="staff-stat"><strong id="st-total">0</strong><span>Total</span></div>
+        <div class="staff-stat"><strong id="st-agendado">0</strong><span>Agendados</span></div>
+        <div class="staff-stat"><strong id="st-realizado">0</strong><span>Realizados</span></div>
+        <div class="staff-stat"><strong id="st-faltou">0</strong><span>Faltaram</span></div>
       </div>
-      <div class="step" id="step-4">
-        <div class="step-circle">4</div>
-        <span class="step-label">Exames</span>
-      </div>
-    </nav>
 
-    <main class="card">
-      <!-- FASE 1 -->
-      <section class="phase active" id="phase-1">
-        <h2>Identificação do Participante</h2>
-        <p class="subtitle">Preencha seus dados para liberar o questionário da pesquisa.</p>
-
-        <form id="form-phase-1">
-          <div class="form-group">
-            <label for="nome">Nome completo *</label>
-            <input type="text" id="nome" placeholder="Ex.: Maria Silva Santos" required />
-          </div>
-          <div class="form-group">
-            <label for="documento">CPF ou Matrícula *</label>
-            <input type="text" id="documento" placeholder="Ex.: 000.000.000-00" required />
-          </div>
-          <div class="form-group">
-            <label for="email">E-mail institucional ou pessoal *</label>
-            <input type="email" id="email" placeholder="Ex.: maria@universidade.edu.br" required />
-          </div>
-          <div class="form-group">
-            <label for="telefone">Telefone / WhatsApp *</label>
-            <input type="tel" id="telefone" placeholder="Ex.: (91) 99999-9999" required />
-          </div>
-          <div class="form-group">
-            <label for="instituto">Instituto / Faculdade *</label>
-            <select id="instituto" required>
-              <option value="">Selecione seu instituto...</option>
-              <option value="ICB - Ciências Biológicas">ICB — Instituto de Ciências Biológicas</option>
-              <option value="ICS - Ciências da Saúde">ICS — Instituto de Ciências da Saúde</option>
-              <option value="ICEN - Ciências Exatas e Naturais">ICEN — Ciências Exatas e Naturais</option>
-              <option value="ITEC - Tecnologia">ITEC — Instituto de Tecnologia</option>
-              <option value="IFCH - Filosofia e Ciências Humanas">IFCH — Filosofia e Ciências Humanas</option>
-              <option value="Outro">Outro instituto / unidade</option>
-            </select>
-          </div>
-          <div class="checkbox-group">
-            <input type="checkbox" id="tcle" required />
-            <label for="tcle">
-              Li e concordo com o <strong>Termo de Consentimento Livre e Esclarecido (TCLE)</strong> para participação voluntária nesta pesquisa.
-            </label>
-          </div>
-          <p class="error-msg" id="error-phase-1">Por favor, preencha todos os campos e aceite o TCLE.</p>
-          <div style="margin-top: 18px;">
-            <button type="submit" class="btn btn-primary">Iniciar Questionário →</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- FASE 2 -->
-      <section class="phase" id="phase-2">
-        <h2>Questionário de Saúde e Hábitos</h2>
-        <p class="subtitle">Responda às questões abaixo para liberar o agendamento do exame.</p>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="progress-label">Progresso: 0%</span>
-            <span id="progress-count">0 de 5 respondidas</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-        </div>
-
-        <div id="questions-container"></div>
-
-        <p class="error-msg" id="error-phase-2">Responda todas as perguntas para liberar o agendamento.</p>
-        <div class="alert">
-          🔒 A <strong>Fase 3 (Agendamento)</strong> só será liberada após você responder todas as perguntas acima.
-        </div>
-        <div style="margin-top: 16px;">
-          <button type="button" class="btn btn-primary" onclick="submitPhase2()">Salvar e Ir para Agendamento →</button>
-          <button type="button" class="btn btn-secondary" onclick="goToPhase(1)">← Voltar para Identificação</button>
-        </div>
-      </section>
-
-      <!-- FASE 3 -->
-      <section class="phase" id="phase-3">
-        <h2>Agendar Exame no Laboratório</h2>
-        <p class="subtitle">Horários já ocupados por outros participantes aparecem bloqueados em tempo real.</p>
-
-        <p class="loading-note" id="loading-slots">Atualizando disponibilidade no servidor...</p>
-
-        <div class="calendar-header">
-          <button type="button" onclick="changeMonth(-1)">‹</button>
-          <span id="calendar-month-label"></span>
-          <button type="button" onclick="changeMonth(1)">›</button>
-        </div>
-        <div class="weekdays">
-          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
-        </div>
-        <div class="days-grid" id="days-grid"></div>
-
-        <div class="slots-section" id="slots-section" style="display: none;">
-          <label id="selected-date-label">Horários disponíveis:</label>
-          <div class="slots-grid" id="slots-grid"></div>
-        </div>
-
-        <p class="error-msg" id="error-phase-3">Selecione uma data e um horário disponível.</p>
-        <div class="alert">
-          📍 <strong>Local:</strong> Laboratório de Pesquisa — Bloco B, Térreo.
-        </div>
-        <div style="margin-top: 16px;">
-          <button type="button" class="btn btn-primary" id="btn-confirm-booking" onclick="confirmBooking()">Confirmar Agendamento →</button>
-          <button type="button" class="btn btn-secondary" onclick="goToPhase(2)">← Voltar para Questionário</button>
-        </div>
-      </section>
-
-      <!-- FASE 4 -->
-      <section class="phase" id="phase-4">
-        <h2>Exame Confirmado!</h2>
-        <p class="subtitle">Apresente o QR Code abaixo na recepção do laboratório.</p>
-
-        <div class="receipt-box">
-          <div class="protocol" id="receipt-protocol">PROTO-0000</div>
-          <div id="qrcode"></div>
-          <p style="font-size: 13px; color: var(--primary); font-weight: 700;" id="receipt-datetime"></p>
-          <p style="font-size: 12.5px; color: var(--muted);">Laboratório de Pesquisa — Bloco B, Térreo</p>
-        </div>
-
-        <div class="info-list">
-          <p><strong>Participante:</strong> <span id="receipt-name"></span></p>
-          <p><strong>Instituto:</strong> <span id="receipt-institute"></span></p>
-          <p><strong>Instruções para o dia do exame:</strong></p>
-          <p>1. Manter jejum de 8 horas (água liberada).</p>
-          <p>2. Levar documento oficial com foto.</p>
-          <p>3. Chegar com 10 minutos de antecedência.</p>
-        </div>
-
-        <div class="no-print">
-          <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar Comprovante (PDF)</button>
-          <button type="button" class="btn btn-secondary" onclick="resetForNewParticipant()">Novo Participante</button>
-        </div>
-      </section>
+      <div id="staff-list" class="staff-list"></div>
     </main>
 
     <p class="footer-note">
-      Conectado ao banco de dados em tempo real da pesquisa.
+      <span>Conectado ao banco de dados em tempo real da pesquisa.</span>
+      <button type="button" class="staff-link-btn" onclick="openStaffLogin()">Equipe</button>
     </p>
   </div>
 
-  <script>
-    // URL do seu Google Apps Script conectado à planilha
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8QXIjJhz1yZYdwJ9xAxhyARbH6HSX9a5m0a4VVvb9VWl0aAq9c7pkewflQq6roc8/exec';
+  <!-- MODAL DE LOGIN DA EQUIPE -->
+  <div class="modal-backdrop" id="staff-modal" aria-hidden="true">
+    <div class="modal-card">
+      <h2 style="font-size: 17px; color: var(--primary); margin-bottom: 4px;">Acesso da Equipe</h2>
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">
+        Digite o PIN do laboratório para abrir o painel de presença.
+      </p>
+      <form id="staff-login-form">
+        <label for="staff-pin-input">PIN de acesso</label>
+        <input type="password" id="staff-pin-input" placeholder="Digite o PIN" required />
+        <p class="error-msg" id="staff-login-error"></p>
+        <div style="margin-top: 12px;">
+          <button type="submit" class="btn btn-primary" id="btn-staff-login">Entrar</button>
+          <button type="button" class="btn btn-secondary" onclick="closeStaffLogin()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8QXIjJhz1yZYdwJ9xAxhyARbH6HSX9a5m0a4VVvb9VWl0aAq9c7pkewflQq6roc8/exec';
     const AVAILABLE_TIME_SLOTS = ['08:00', '08:30', '09:00', '09:30', '10:00', '14:00'];
 
     const QUESTIONS = [
@@ -574,6 +749,8 @@
     };
 
     let bookedCache = {};
+    let staffPin = '';
+    let staffAppointments = [];
 
     async function loadBookedSlotsFromServer() {
       const loadingEl = document.getElementById('loading-slots');
@@ -591,9 +768,7 @@
       }
     }
 
-    function getBookedSlots() {
-      return bookedCache;
-    }
+    function getBookedSlots() { return bookedCache; }
 
     function formatDateKey(date) {
       const y = date.getFullYear();
@@ -603,6 +778,7 @@
     }
 
     function formatDateBR(dateKey) {
+      if (!dateKey || !dateKey.includes('-')) return dateKey || '';
       const [y, m, d] = dateKey.split('-');
       return `${d}/${m}/${y}`;
     }
@@ -739,9 +915,7 @@
 
       const bookings = getBookedSlots();
 
-      for (let i = 0; i < firstDay; i++) {
-        grid.appendChild(document.createElement('div'));
-      }
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
 
       for (let d = 1; d <= daysInMonth; d++) {
         const cellDate = new Date(year, month, d);
@@ -774,7 +948,6 @@
             renderSlots(dateKey);
           });
         }
-
         grid.appendChild(btn);
       }
     }
@@ -806,7 +979,6 @@
             renderSlots(dateKey);
           });
         }
-
         grid.appendChild(btn);
       });
     }
@@ -836,10 +1008,7 @@
         btn.textContent = 'Confirmando vaga...';
 
         const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          body
-        });
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body });
         const json = await res.json();
 
         btn.disabled = false;
@@ -859,7 +1028,6 @@
 
         buildReceipt(protocol);
         goToPhase(4);
-
       } catch (err) {
         btn.disabled = false;
         btn.textContent = 'Confirmar Agendamento →';
@@ -899,7 +1067,148 @@
       goToPhase(1);
     }
 
-    // Inicialização
+    // EQUIPE (LOGIN POR PIN + PAINEL)
+    function openStaffLogin() {
+      document.getElementById('staff-login-error').style.display = 'none';
+      document.getElementById('staff-pin-input').value = '';
+      document.getElementById('staff-modal').classList.add('open');
+      document.getElementById('staff-pin-input').focus();
+    }
+
+    function closeStaffLogin() {
+      document.getElementById('staff-modal').classList.remove('open');
+    }
+
+    document.getElementById('staff-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('staff-pin-input').value.trim();
+      const errEl = document.getElementById('staff-login-error');
+      const btn = document.getElementById('btn-staff-login');
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      errEl.style.display = 'none';
+
+      staffPin = pin;
+      const ok = await loadStaffAppointments(true);
+
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
+
+      if (!ok) {
+        staffPin = '';
+        errEl.textContent = 'PIN inválido ou falha de conexão.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      closeStaffLogin();
+      document.getElementById('participant-view').style.display = 'none';
+      document.getElementById('staff-view').style.display = 'block';
+      document.getElementById('app-container').classList.add('staff-wide');
+      document.getElementById('header-subtitle').textContent = 'Painel da Equipe — Laboratório';
+      document.getElementById('staff-date').value = formatDateKey(new Date());
+      renderStaffList();
+    });
+
+    function exitStaffPanel() {
+      staffPin = '';
+      staffAppointments = [];
+      document.getElementById('staff-view').style.display = 'none';
+      document.getElementById('participant-view').style.display = 'block';
+      document.getElementById('app-container').classList.remove('staff-wide');
+      document.getElementById('header-subtitle').textContent = 'Jornada do Participante';
+    }
+
+    async function loadStaffAppointments(silent = false) {
+      const btn = document.getElementById('btn-staff-refresh');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=list&pin=${encodeURIComponent(staffPin)}`);
+        const json = await res.json();
+        if (!json.ok) return false;
+        staffAppointments = json.appointments || [];
+        if (!silent) renderStaffList();
+        return true;
+      } catch (err) {
+        console.error(err);
+        return false;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function updateAppointmentStatus(protocol, status) {
+      if (!staffPin) return;
+      const payload = { action: 'updateStatus', pin: staffPin, protocol, status };
+      const body = new URLSearchParams({ payload: JSON.stringify(payload) });
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body });
+      const json = await res.json();
+
+      if (!json.ok) {
+        alert(json.message || 'Não foi possível atualizar o status.');
+        return;
+      }
+
+      const item = staffAppointments.find(a => a.protocol === protocol);
+      if (item) item.status = status;
+      renderStaffList();
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Exame realizado') return 'badge done';
+      if (status === 'Faltou') return 'badge missed';
+      if (status === 'Cancelado') return 'badge canceled';
+      return 'badge';
+    }
+
+    function renderStaffList() {
+      const dateFilter = document.getElementById('staff-date').value;
+      const statusFilter = document.getElementById('staff-status').value;
+      const search = document.getElementById('staff-search').value.trim().toLowerCase();
+
+      const filtered = staffAppointments.filter(a => {
+        if (dateFilter && a.date !== dateFilter) return false;
+        if (statusFilter && a.status !== statusFilter) return false;
+        if (search) {
+          const hay = `${a.protocol} ${a.nome} ${a.instituto}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('st-total').textContent = filtered.length;
+      document.getElementById('st-agendado').textContent = filtered.filter(a => a.status === 'Agendado').length;
+      document.getElementById('st-realizado').textContent = filtered.filter(a => a.status === 'Exame realizado').length;
+      document.getElementById('st-faltou').textContent = filtered.filter(a => a.status === 'Faltou').length;
+
+      const listEl = document.getElementById('staff-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<p style="text-align:center;color:var(--muted);padding:18px;font-size:13.5px;">Nenhum agendamento encontrado para os filtros atuais.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => `
+        <div class="staff-item">
+          <div class="staff-item-head">
+            <div>
+              <span class="protocol" style="margin-bottom:0;">${a.protocol}</span>
+              <strong style="margin-left:6px;font-size:14px;">${a.nome}</strong>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                ${formatDateBR(a.date)} às <strong>${a.time}</strong> · ${a.instituto}
+              </div>
+            </div>
+            <span class="${statusBadgeClass(a.status)}">${a.status}</span>
+          </div>
+          <div class="staff-actions">
+            <button type="button" class="btn btn-sm btn-done" onclick="updateAppointmentStatus('${a.protocol}', 'Exame realizado')">Exame realizado</button>
+            <button type="button" class="btn btn-sm btn-missed" onclick="updateAppointmentStatus('${a.protocol}', 'Faltou')">Faltou</button>
+            <button type="button" class="btn btn-sm btn-cancel" onclick="updateAppointmentStatus('${a.protocol}', 'Cancelado')">Cancelar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     renderQuestions();
     updateProgress();
   </script>
